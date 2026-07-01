@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Ambiente virtual
+venv/
+
+# VSCode
+.vscode/
+
+# Windows
+desktop.ini
+Thumbs.db
+
+# EasyOCR / modelos baixados
+*.pth
+
+
+# YOLO - bloqueia TODOS os .pt e a pasta runs
+*.pt
+runs/
+
+# ...EXCETO o modelo final que queremos versionar
+!plate_detector.pt
+
+# Logs e capturas
+*.log
+logs/
+capturas/
