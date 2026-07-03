@@ -1,7 +1,7 @@
 # =============================================================================
-# Cria um subset menor do dataset pra treino rapido de teste.
-# Copia N imagens (e seus labels correspondentes) do dataset original
-# pra uma nova pasta que sera usada como "dataset reduzido".
+# Cria um subset ROBUSTO do dataset pra treino de qualidade.
+# Opcao C: 4000 train / 600 valid / 300 test
+# Tempo de treino estimado: ~3-4h em CPU
 # =============================================================================
 
 import shutil
@@ -10,16 +10,16 @@ from pathlib import Path
 
 
 # -----------------------------------------------------------------------------
-# CONFIGURACAO - ajuste os caminhos e quantidades conforme necessario
+# CONFIGURACAO
 # -----------------------------------------------------------------------------
-ORIGEM  = Path(r"C:\Users\ANTONIOAUGUSTOGERALD\Downloads\License Plate.v1i.yolov8")   # onde ta o dataset original
-DESTINO = Path(r"C:\Users\ANTONIOAUGUSTOGERALD\Downloads\License Plate.v1i.yolov8\testzinho")   # onde vai o subset
+ORIGEM  = Path(r"C:\Users\antonio-filho\Downloads\License Plate.v1i.yolov8")
+DESTINO = Path(r"C:\Users\antonio-filho\Documents\senac\dataset_subset_robusto")
 
-QTD_TRAIN = 500
-QTD_VALID = 100
-QTD_TEST  = 50
+QTD_TRAIN = 4000
+QTD_VALID = 600
+QTD_TEST  = 300
 
-SEED = 42   # deixa fixo pra reproducibilidade (mesmo subset toda vez que rodar)
+SEED = 42   # fixo pra reproducibilidade (mesmo subset toda vez que rodar)
 # -----------------------------------------------------------------------------
 
 

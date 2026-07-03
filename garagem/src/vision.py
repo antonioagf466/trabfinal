@@ -25,11 +25,10 @@ class DetectorDePlacas:
 
     def __init__(self):
         # Carrega o modelo YOLO treinado em placas
-        # Na primeira execucao pode demorar uns segundos pra inicializar
         self._yolo = YOLO(MODELO_YOLO)
 
         # Leitor OCR - carrega o modelo uma vez so.
-        # Na primeira vez baixa uns ~64MB de modelos pra ~/.EasyOCR/
+        # Na primeira vez baixa ~64MB de modelos pra ~/.EasyOCR/
         self._reader = easyocr.Reader(["en"], gpu=USAR_GPU_OCR)
 
         # Camera
@@ -56,7 +55,6 @@ class DetectorDePlacas:
 
         resultados = []
         for r in resultados_yolo:
-            # r.boxes contem todas as deteccoes acima do threshold de confianca
             for box in r.boxes:
                 # Coordenadas do bounding box em (x1, y1, x2, y2)
                 x1, y1, x2, y2 = map(int, box.xyxy[0].tolist())

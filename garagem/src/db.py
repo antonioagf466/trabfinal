@@ -1,5 +1,5 @@
 # =============================================================================
-# Camada de acesso ao banco de dados.
+# Camada de acesso ao banco de dados (PostgreSQL).
 # Toda query SQL vive aqui. O restante do sistema nao sabe qual banco eh
 # nem como ele responde - so consome as funcoes deste modulo.
 # =============================================================================
@@ -22,17 +22,12 @@ def _conectar():
     )
 
 
+# -----------------------------------------------------------------------------
+# Professores
+# -----------------------------------------------------------------------------
 def consultar_professor(placa: str) -> dict | None:
-    """
-    Busca o professor dono da placa.
-    Retorna dict com id, nome, departamento - ou None se nao cadastrada.
-    """
-    sql = """
-        SELECT id, nome, departamento
-        FROM professores
-        WHERE placa = %s
-        LIMIT 1;
-    """
+    """Retorna {id, nome, placa} do professor dono da placa, ou None."""
+    sql = "SELECT id, nome, placa FROM professores WHERE placa = %s LIMIT 1;"
     with _conectar() as conn:
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
             cur.execute(sql, (placa,))
@@ -40,17 +35,56 @@ def consultar_professor(placa: str) -> dict | None:
             return dict(row) if row else None
 
 
-def registrar_entrada(placa: str, professor_id: int | None, momento: datetime) -> None:
+# -----------------------------------------------------------------------------
+# Garagem (estado atual - quem esta dentro AGORA)
+# -----------------------------------------------------------------------------
+def consultar_garagem(placa: str) -> dict | None:
     """
-    Grava uma entrada no log da garagem.
-    professor_id pode vir None quando a placa nao esta cadastrada
-    (util pra auditoria de veiculos nao autorizados).
+    Verifica se a placa esta atualmente na garagem.
+    Retorna {nome, placa, datahora} se estiver, None se nao estiver.
     """
+    sql = "SELECT nome, placa, datahora FROM garagem WHERE placa = %s LIMIT 1;"
+    with _conectar() as conn:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute(sql, (placa,))
+            row = cur.fetchone()
+            return dict(row) if row else None
+
+
+def adicionar_garagem(nome: str, placa: str, datahora: datetime) -> None:
+    """Registra a ENTRADA de um veiculo na garagem."""
     sql = """
-        INSERT INTO log_entradas (placa, professor_id, data_hora)
+        INSERT INTO garagem (nome, placa, datahora)
         VALUES (%s, %s, %s);
     """
     with _conectar() as conn:
         with conn.cursor() as cur:
-            cur.execute(sql, (placa, professor_id, momento))
+            cur.execute(sql, (nome, placa, datahora))
+        conn.commit()
+
+
+def remover_garagem(placa: str) -> None:
+    """Remove um veiculo da garagem (SAIDA)."""
+    sql = "DELETE FROM garagem WHERE placa = %s;"
+    with _conectar() as conn:
+        with conn.cursor() as cur:
+            cur.execute(sql, (placa,))
+        conn.commit()
+
+
+# -----------------------------------------------------------------------------
+# Log (historico de eventos)
+# -----------------------------------------------------------------------------
+def registrar_log(nome: str, placa: str, datahora: datetime, entrada_saida: str) -> None:
+    """
+    Grava um evento no log historico.
+    entrada_saida: 'entrada' ou 'saida'
+    """
+    sql = """
+        INSERT INTO log (nome, placa, datahora, entrada_saida)
+        VALUES (%s, %s, %s, %s);
+    """
+    with _conectar() as conn:
+        with conn.cursor() as cur:
+            cur.execute(sql, (nome, placa, datahora, entrada_saida))
         conn.commit()

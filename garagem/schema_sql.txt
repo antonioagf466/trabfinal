@@ -1,0 +1,44 @@
+-- =========================================================================
+-- Schema do banco garagem_fac
+-- Rodar UMA VEZ ao subir o Postgres pela primeira vez.
+-- =========================================================================
+
+DROP TABLE IF EXISTS log;
+DROP TABLE IF EXISTS garagem;
+DROP TABLE IF EXISTS professores;
+
+
+-- Professores cadastrados
+CREATE TABLE professores (
+    id    SERIAL PRIMARY KEY,
+    nome  VARCHAR(120) NOT NULL,
+    placa CHAR(7)      UNIQUE NOT NULL
+);
+
+
+-- Estado atual da garagem (carros que estao dentro AGORA)
+-- Placa UNIQUE: se estiver aqui, o carro esta dentro. Se nao, esta fora.
+CREATE TABLE garagem (
+    id       SERIAL PRIMARY KEY,
+    nome     VARCHAR(120) NOT NULL,
+    placa    CHAR(7)      UNIQUE NOT NULL,
+    datahora TIMESTAMP    NOT NULL
+);
+
+
+-- Historico completo de todos os eventos (entrada + saida)
+CREATE TABLE log (
+    id            SERIAL PRIMARY KEY,
+    nome          VARCHAR(120) NOT NULL,
+    placa         CHAR(7)      NOT NULL,
+    datahora      TIMESTAMP    NOT NULL,
+    entrada_saida VARCHAR(10)  NOT NULL
+                  CHECK (entrada_saida IN ('entrada', 'saida'))
+);
+
+
+-- Dados de teste
+INSERT INTO professores (nome, placa) VALUES
+    ('Prof. Fabio Marques',    'ABC1D23'),
+    ('Prof. Joao Silva',       'XYZ9K88'),
+    ('Profa. Maria Oliveira',  'QRS4L56');

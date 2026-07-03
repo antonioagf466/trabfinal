@@ -1,0 +1,28 @@
+-- Quem está na garagem AGORA
+SELECT * FROM garagem ORDER BY datahora;
+
+-- Histórico completo hoje
+SELECT * FROM log
+WHERE DATE(datahora) = CURRENT_DATE
+ORDER BY datahora DESC;
+
+-- Só os desconhecidos (auditoria de segurança)
+SELECT * FROM log
+WHERE nome LIKE 'nao_cadastrado_%'
+ORDER BY datahora DESC;
+
+-- Tempo de permanência de cada carro hoje
+SELECT
+    entrada.nome,
+    entrada.placa,
+    entrada.datahora AS entrada,
+    saida.datahora   AS saida,
+    saida.datahora - entrada.datahora AS permanencia
+FROM log entrada
+LEFT JOIN log saida
+    ON saida.placa = entrada.placa
+    AND saida.entrada_saida = 'saida'
+    AND saida.datahora > entrada.datahora
+WHERE entrada.entrada_saida = 'entrada'
+    AND DATE(entrada.datahora) = CURRENT_DATE
+ORDER BY entrada.datahora;

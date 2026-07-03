@@ -28,3 +28,6 @@ runs/
 *.log
 logs/
 capturas/
+
+#yaml
+*.yaml
